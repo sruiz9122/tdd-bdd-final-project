@@ -5,7 +5,9 @@ const { ProductFactory } = require('../factories');
 const BASE_URL = '/api/products';
 
 describe('Product Routes', () => {
-
+    afterEach(() => {
+        jest.restoreAllMocks();
+      });
   
   /**
    * Utility function to bulk create products
@@ -290,6 +292,78 @@ describe('UPDATE Product', () => {
   
     expect(response.body.length).toBe(1);
     expect(response.body[0].available).toBe(true);
+  });
+
+  test('should return 400 when create raises an error', async () => {
+    jest
+      .spyOn(Product, 'create')
+      .mockRejectedValueOnce(new Error('Database error'));
+  
+    const response = await request(app)
+      .post(BASE_URL)
+      .send(ProductFactory.build())
+      .expect(400);
+  
+    expect(response.body.error).toBe('Bad Request');
+    expect(response.body.message).toBe('Database error');
+  });
+  
+  test('should return 500 when read raises an error', async () => {
+    jest
+      .spyOn(Product, 'findByPk')
+      .mockRejectedValueOnce(new Error('Database error'));
+  
+    const response = await request(app)
+      .get(`${BASE_URL}/1`)
+      .expect(500);
+  
+    expect(response.body.error).toBe('Internal Server Error');
+  });
+  
+  test('should return 400 when update raises an error', async () => {
+    jest
+      .spyOn(Product, 'findByPk')
+      .mockRejectedValueOnce(new Error('Database error'));
+  
+    const response = await request(app)
+      .put(`${BASE_URL}/1`)
+      .send(ProductFactory.build())
+      .expect(400);
+  
+    expect(response.body.error).toBe('Bad Request');
+    expect(response.body.message).toBe('Database error');
+  });
+  
+  test('should return 500 when delete raises an error', async () => {
+    jest
+      .spyOn(Product, 'findByPk')
+      .mockRejectedValueOnce(new Error('Database error'));
+  
+    const response = await request(app)
+      .delete(`${BASE_URL}/1`)
+      .expect(500);
+  
+    expect(response.body.error).toBe('Internal Server Error');
+  });
+  
+  test('should return an empty list for an invalid category', async () => {
+    const response = await request(app)
+      .get(`${BASE_URL}?category=INVALID`)
+      .expect(200);
+  
+    expect(response.body).toEqual([]);
+  });
+  
+  test('should return 500 when listing products raises an error', async () => {
+    jest
+      .spyOn(Product, 'findAll')
+      .mockRejectedValueOnce(new Error('Database error'));
+  
+    const response = await request(app)
+      .get(BASE_URL)
+      .expect(500);
+  
+    expect(response.body.error).toBe('Internal Server Error');
   });
 
 });

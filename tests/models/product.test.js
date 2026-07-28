@@ -174,4 +174,35 @@ test('should find products by category', async () => {
   }
 });
 
+
+test('should find products by price', async () => {
+  const products = await ProductFactory.createList(10);
+  const price = products[0].price;
+
+  const count = products.filter(
+    (product) => Number(product.price) === Number(price)
+  ).length;
+
+  const found = await Product.findByPrice(price);
+
+  expect(found.length).toBe(count);
+
+  for (const product of found) {
+    expect(Number(product.price)).toBe(Number(price));
+  }
+});
+
+test('should find available products by default', async () => {
+    await ProductFactory.create({ available: true });
+    await ProductFactory.create({ available: false });
+  
+    const found = await Product.findByAvailability();
+  
+    expect(found.length).toBeGreaterThan(0);
+  
+    for (const product of found) {
+      expect(product.available).toBe(true);
+    }
+  });
+
 });
