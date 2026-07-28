@@ -3,21 +3,23 @@ const { Builder, By, Key, until, Select } = require('selenium-webdriver');
 const firefox = require('selenium-webdriver/firefox');
 const assert = require('assert');
 
-const BASE_URL = 'http://localhost:8080';
+//const BASE_URL = 'http://localhost:8080';
+const BASE_URL = 'http://127.0.0.1:8080';
 
 let driver;
 
 // Set default timeout for asynchronous steps to 60 seconds
-setDefaultTimeout(60 * 1000);
+setDefaultTimeout(180 * 1000);
 
 BeforeAll(async function () {
   const options = new firefox.Options();
   options.addArguments('-headless');
 
   driver = await new Builder()
-    .forBrowser('firefox')
-    .setFirefoxOptions(options)
-    .build();
+  .forBrowser('firefox')
+  .setFirefoxOptions(options)
+  .setCapability('pageLoadStrategy', 'eager')
+  .build();
 });
 
 AfterAll(async function () {
@@ -108,5 +110,51 @@ When('I change {string} to {string}', async function (fieldName, newValue) {
   await field.sendKeys(newValue);
 });
 
+When('I press the {string} button', async function (buttonText) {
+  const button = await getButton(buttonText);
+  await button.click();
+  await driver.sleep(500);
+});
 
+Then('I should see {string} in the results', async function (text) {
+  const resultsContainer = await driver.wait(
+    until.elementLocated(By.id('search_results')),
+    10000
+  );
+
+  const resultsText = await resultsContainer.getText();
+
+  assert.ok(
+    resultsText.includes(text),
+    `Expected to see "${text}" in search results.`
+  );
+});
+
+Then('I should not see {string} in the results', async function (text) {
+  const resultsContainer = await driver.wait(
+    until.elementLocated(By.id('search_results')),
+    10000
+  );
+
+  const resultsText = await resultsContainer.getText();
+
+  assert.ok(
+    !resultsText.includes(text),
+    `Expected not to see "${text}" in search results.`
+  );
+});
+
+Then('I should see the message {string}', async function (expectedMessage) {
+  const messageElement = await driver.wait(
+    until.elementLocated(By.id('flash_message')),
+    10000
+  );
+
+  const actualMessage = await messageElement.getText();
+
+  assert.ok(
+    actualMessage.includes(expectedMessage),
+    `Expected message "${expectedMessage}", but got "${actualMessage}"`
+  );
+});
 

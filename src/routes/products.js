@@ -36,5 +36,108 @@ router.post('/', checkContentType('application/json'), validateProduct, async (r
   }
 });
 
+/**
+ * READ A PRODUCT
+ */
+router.get('/:id', async (req, res) => {
+  try {
+    const product = await Product.findByPk(req.params.id);
+
+    if (product) {
+      return res.status(200).json(product.serialize());
+    }
+
+    return res.status(404).json({ error: 'Not Found' });
+  } catch (error) {
+    return res.status(500).json({
+      error: 'Internal Server Error'
+    });
+  }
+});
+
+/**
+ * UPDATE AN EXISTING PRODUCT
+ */
+router.put(
+  '/:id',
+  checkContentType('application/json'),
+  validateProduct,
+  async (req, res) => {
+    try {
+      const product = await Product.findByPk(req.params.id);
+
+      if (!product) {
+        return res.status(404).json({ error: 'Not Found' });
+      }
+
+      await product.update(req.body);
+
+      return res.status(200).json(product.serialize());
+    } catch (error) {
+      return res.status(400).json({
+        error: 'Bad Request',
+        message: error.message
+      });
+    }
+  }
+);
+
+/**
+ * DELETE A PRODUCT
+ */
+router.delete('/:id', async (req, res) => {
+  try {
+    const product = await Product.findByPk(req.params.id);
+
+    if (product) {
+      await product.destroy();
+      return res.status(204).send();
+    }
+
+    return res.status(404).json({ error: 'Not Found' });
+  } catch (error) {
+    return res.status(500).json({
+      error: 'Internal Server Error'
+    });
+  }
+});
+
+/**
+ * LIST PRODUCTS
+ */
+router.get('/', async (req, res) => {
+  try {
+    const { name, category, availability } = req.query;
+    const where = {};
+
+    if (name) {
+      where.name = {
+        [Op.iLike]: `%${name}%`
+      };
+    }
+
+    if (availability !== undefined) {
+      where.available = availability === 'true';
+    }
+
+    if (category) {
+      if (Object.values(Category).includes(category)) {
+        where.category = category;
+      } else {
+        return res.status(200).json([]);
+      }
+    }
+
+    const products = await Product.findAll({ where });
+
+    return res.status(200).json(
+      products.map((product) => product.serialize())
+    );
+  } catch (error) {
+    return res.status(500).json({
+      error: 'Internal Server Error'
+    });
+  }
+});
 
 module.exports = router;
