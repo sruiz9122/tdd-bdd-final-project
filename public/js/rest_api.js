@@ -1,4 +1,4 @@
-$(function () {
+(function () {
 
     // ****************************************
     //  U T I L I T Y   F U N C T I O N S
@@ -259,5 +259,5 @@ $(function () {
         });
 
     });
-
-})
+window.restApiReady = true;
+})();

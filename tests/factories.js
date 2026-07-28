@@ -1,23 +1,12 @@
 const { faker } = require('@faker-js/faker');
 const { Product, Category } = require('../src/models/product');
+let productSequence = 0;
 
 class ProductFactory {
   static build(overrides = {}) {
     const product = {
       id: faker.number.int({ min: 1, max: 1000 }),
-      name: faker.helpers.arrayElement([
-        'Hat',
-        'Pants',
-        'Shirt',
-        'Apple',
-        'Banana',
-        'Pots',
-        'Towels',
-        'Ford',
-        'Chevy',
-        'Hammer',
-        'Wrench'
-      ]),
+      name: `Test Product ${Date.now()}-${++productSequence}`,
       description: faker.lorem.paragraph(),
       price: parseFloat(
         faker.commerce.price({
